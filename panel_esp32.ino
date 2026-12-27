@@ -9,6 +9,18 @@
    4) يشتغل أوتوماتيك لوحده حتى لو النت قطع.
    5) يبعت الحالة على Firebase كل ثانيتين، ويستقبل أوامر من الموبايل.
 
+   ================== السلامة — اقرأ ده الأول ==================
+   • المخ ده مساعد للوحة، مش الحاكم الوحيد. لازم يفضل في اللوحة تحكم محلي
+     مستقل (كارت الحرارة أو مفتاح يدوي على التوازي مع ريلاي المخ)، عشان
+     العنبر يفضل شغال لو الموبايل أو النت أو السيرفر أو اللوجين وقع.
+   • المخ بيبدأ التشغيل وكل الريلايات مقفولة.
+   • لو النت أو Firebase قطع: التحكم الأوتوماتيك بيكمل محلياً من الحساس.
+   • لو الحساس باظ: السخان بيقفل فوراً، والشفاطات بتشتغل (تقدر تعكسها بـ FAILSAFE_FANS_ON).
+   • السخان ميفضلش شغال أكتر من HEATER_MAX_ON_MS (٤٥ دقيقة) — حماية من الحريق.
+   • Watchdog: لو البرنامج اتعلق، البورد بيعمل ريستارت لوحده ويرجع كل حاجة مقفولة.
+   • أي أمر من التطبيق بيبقى له وقت صلاحية، فالأمر القديم مش هيفضل شغال للأبد.
+   ============================================================
+
    المكتبات المطلوبة (Arduino IDE > Library Manager):
      - OneWire            (Paul Stoffregen)
      - DallasTemperature  (Miles Burton)
@@ -25,6 +37,7 @@
 #include <time.h>
 #include <math.h>
 #include <string.h>
+#include <esp_task_wdt.h>
 
 /* ===================== ١) بيانات الشبكة ========================== */
 #define WIFI_SSID       "اسم شبكة الراوتر"
@@ -82,6 +95,13 @@ const uint8_t INPUT_PIN[4] = { 32, 33, 34, 35 };
 /* ===================== ٦) إعدادات التشغيل ======================== */
 float setTemp     = 33.0;
 float hysteresis  = 0.3;
+
+/* ====== إعدادات الأمان ====== */
+#define WDT_TIMEOUT_S      15        // لو البرنامج اتعلق أكتر من كده: ريستارت
+#define HEATER_MAX_ON_MS   (45UL * 60UL * 1000UL)   // أقصى مدة تشغيل متواصل للسخان
+#define SENSOR_FAIL_MS     30000UL   // لو الحساس مش مقروء كل ده: نعتبره عطل
+#define FAILSAFE_FANS_ON   1         // ١ = لو الحساس باظ، الشفاطات تشتغل (أأمن في الحر)
+#define CMD_MAX_AGE_MS     (5UL * 60UL * 1000UL)    // الأمر من التطبيق يبقى صالح ٥ دقايق
 const uint32_t MIN_SWITCH_MS = 20000;
 const uint32_t PUSH_MS       = 2000;
 const uint32_t CMD_MS        = 2000;
@@ -97,6 +117,7 @@ const uint8_t RLY_PUMP0  = FAN_RELAYS + 1;
 const uint8_t RLY_SPARE  = FAN_RELAYS + 1 + PUMP_COUNT;
 
 bool modeAuto = true;
+bool heaterLockout = false;   // لو السخان اتقفل بالحماية، ميرجعش لوحده
 
 bool fanCmd[FAN_COUNT];
 bool pumpCmd[PUMP_COUNT];
@@ -122,6 +143,7 @@ bool  lastInputState[4] = {false, false, false, false};
 bool  faultInput = false, powerOk = true;
 
 uint32_t lastPush = 0, lastCmdCheck = 0, lastSensor = 0, lastCmdTs = 0, wifiDownSince = 0;
+uint32_t heaterOnSince = 0, sensorFailSince = 0, lastCmdAppliedAt = 0;
 
 struct Alert { char title[44]; char detail[56]; uint8_t level; uint32_t t; };
 Alert alerts[8];
@@ -165,6 +187,19 @@ float readAcs(uint8_t pin) {
   return (fabs(a) < 0.15f) ? 0.0f : a;
 }
 #endif
+
+/* ===================== الـ Watchdog =============================== */
+void startWatchdog() {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  esp_task_wdt_config_t cfg = { .timeout_ms = (uint32_t)WDT_TIMEOUT_S * 1000UL,
+                                .idle_core_mask = 0,
+                                .trigger_panic = true };
+  if (esp_task_wdt_init(&cfg) != ESP_OK) esp_task_wdt_reconfigure(&cfg);
+#else
+  esp_task_wdt_init(WDT_TIMEOUT_S, true);
+#endif
+  esp_task_wdt_add(NULL);
+}
 
 /* ===================== الشبكة ==================================== */
 void wifiConnect() {
@@ -237,6 +272,20 @@ void setRelay(uint8_t idx, bool on, bool& flag, uint32_t& lastMs) {
 }
 
 void control() {
+  /* ---------- حماية الحساس ---------- */
+  if (!tempValid) {
+    if (sensorFailSince == 0) sensorFailSince = millis();
+    // الحساس مش مقروء: السخان يقفل فوراً (خطر حريق)
+    heaterCmd = false;
+#if FAILSAFE_FANS_ON
+    for (uint8_t i = 0; i < FAN_COUNT; i++) fanCmd[i] = true;   // الحر أسرع ما يقتل من البرد
+#endif
+    if (millis() - sensorFailSince > SENSOR_FAIL_MS)
+      addAlert(0, "حساس الحرارة باظ", "السخان اتقفل والشفاطات اشتغلت · راجع الحساس");
+  } else {
+    sensorFailSince = 0;
+  }
+
   if (modeAuto && tempValid) {
     // الشفاطات: تشتغل لما الحرارة تعدي المطلوب
     bool needFans = (tempC > setTemp + hysteresis);
@@ -257,13 +306,36 @@ void control() {
     }
 #endif
 
-    // السخان
-    if (tempC < setTemp - 0.2f)      heaterCmd = true;
-    else if (tempC > setTemp - 0.1f) heaterCmd = false;
+    // السخان (مع قفل الحماية)
+    if (heaterLockout) {
+      heaterCmd = false;
+      if (tempC > setTemp + 0.5f) heaterLockout = false;   // العنبر رجع طبيعي: نفك القفل
+    } else {
+      if (tempC < setTemp - 0.2f)      heaterCmd = true;
+      else if (tempC > setTemp - 0.1f) heaterCmd = false;
+    }
   }
 
   // المضخة مبتشتغلش لو الخزان فضي
   if (waterEmpty) for (uint8_t i = 0; i < PUMP_COUNT; i++) pumpCmd[i] = false;
+
+  // أمر التطبيق ليه صلاحية — بعدها التحكم يرجع أوتوماتيك لوحده
+  if (!modeAuto && lastCmdAppliedAt && (millis() - lastCmdAppliedAt > CMD_MAX_AGE_MS)) {
+    modeAuto = true;
+    addAlert(2, "رجع أوتوماتيك", "الأمر اليدوي خلص وقته · التحكم رجع للحساس");
+  }
+
+  // السخان ميفضلش شغال أكتر من ٤٥ دقيقة متواصلة
+  if (heaterRun) {
+    if (heaterOnSince == 0) heaterOnSince = millis();
+    if (millis() - heaterOnSince > HEATER_MAX_ON_MS) {
+      heaterCmd = false;
+      heaterLockout = true;      // ميرجعش لوحده لحد ما العنبر يسخن أو الفني يراجع
+      addAlert(0, "السخان اتقفل أوتوماتيك", "شغال أكتر من ٤٥ دقيقة · راجع الحساس أو الضبط");
+    }
+  } else {
+    heaterOnSince = 0;
+  }
 
   // تنفيذ على الريلايات
   for (uint8_t i = 0; i < FAN_COUNT; i++) {
@@ -355,6 +427,7 @@ void pullCommands() {
         uint32_t ts = doc["ts"] | 0;
         if (ts > lastCmdTs) {
           lastCmdTs = ts;
+          lastCmdAppliedAt = millis();
           if (doc["mode"].is<const char*>()) modeAuto = (strcmp((const char*)doc["mode"], "auto") == 0);
 
           if (doc["setTemp"].is<float>() || doc["setTemp"].is<int>()) {
@@ -370,7 +443,7 @@ void pullCommands() {
             char k[8]; snprintf(k, sizeof(k), "fan%u", i);
             if (doc[k].is<bool>()) { fanCmd[i - 1] = doc[k].as<bool>(); modeAuto = false; }
           }
-          if (doc["heater"].is<bool>()) { heaterCmd = doc["heater"].as<bool>(); modeAuto = false; }
+          if (doc["heater"].is<bool>()) { heaterCmd = doc["heater"].as<bool>(); heaterLockout = false; modeAuto = false; }
           if (doc["pump"].is<bool>())   { for (uint8_t i = 0; i < PUMP_COUNT; i++) pumpCmd[i] = doc["pump"].as<bool>(); modeAuto = false; }
           for (uint8_t i = 1; i <= PUMP_COUNT; i++) {
             char k[8]; snprintf(k, sizeof(k), "pump%u", i);
@@ -389,10 +462,14 @@ void setup() {
   Serial.begin(115200);
   Serial.println("\nسمارت كنترول — بدء التشغيل");
 
+  // أول حاجة: كل الريلايات مقفولة قبل أي حاجة تانية
   for (uint8_t i = 0; i < RELAY_COUNT && i < 8; i++) {
     pinMode(RELAY_PIN[i], OUTPUT);
     relayWrite(i, false);
   }
+  heaterRun = false; heaterCmd = false;
+
+  startWatchdog();          // لو البرنامج اتعلق: ريستارت وكل حاجة ترجع مقفولة
   for (uint8_t i = 0; i < 4; i++) pinMode(INPUT_PIN[i], INPUT);
 #if HAS_FLOAT
   pinMode(PIN_FLOAT, INPUT_PULLUP);
@@ -420,6 +497,7 @@ void setup() {
 
 /* ===================== الحلقة ==================================== */
 void loop() {
+  esp_task_wdt_reset();     // أقول للـ watchdog إن البرنامج لسه شغال
   uint32_t now = millis();
 
   if (WiFi.status() != WL_CONNECTED) {
