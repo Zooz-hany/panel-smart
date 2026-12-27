@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080E">
+<title>شاشة اللوحة — سمارت كنترول</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+
+<!-- ===== شاشة كود اللوحة ===== -->
+<div class="gate" id="gate">
+  <div class="gmark">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M17.4 6.2H9.6c-1.4 0-2.3.7-2.3 1.8 0 1 .7 1.6 2.1 1.9l3.5.7c2.4.5 3.6 1.7 3.6 3.6 0 2.3-1.9 3.8-4.8 3.8H6.6" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/><path d="M6.4 6.2h9.8" stroke="#E8B98A" stroke-width="2.1" stroke-linecap="round"/></svg>
+  </div>
+  <h1>كود اللوحة</h1>
+  <form id="codeForm">
+    <input id="codeInput" placeholder="SC-XXXX-XXXX" autocomplete="off" spellcheck="false">
+    <button type="submit">دخول</button>
+  </form>
+  <div class="err" id="gateErr"></div>
+</div>
+
+<div class="scr hide" id="scr">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M17.4 6.2H9.6c-1.4 0-2.3.7-2.3 1.8 0 1 .7 1.6 2.1 1.9l3.5.7c2.4.5 3.6 1.7 3.6 3.6 0 2.3-1.9 3.8-4.8 3.8H6.6" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/><path d="M6.4 6.2h9.8" stroke="#E8B98A" stroke-width="2.1" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="bn">سمارت كنترول</div>
+        <small>SMART CONTROL</small>
+      </div>
+    </div>
+    <div class="pnl">لوحة العنبر · <b id="houseName">عنبر 1</b></div>
+    <div class="right">
+      <div class="pill" id="connPill"><i></i> متصل</div>
+      <div class="clock"><div class="t" id="clockT">2:00</div><div class="d" id="clockD">السبت 27 ديسمبر</div></div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="card tempc">
+      <div class="thead">
+        <div class="ttl">
+          <svg width="2.1vh" height="2.1vh" viewBox="0 0 24 24" fill="none" stroke="#8BE8B4" stroke-width="2" stroke-linecap="round"><path d="M14 13.6V5.2a2 2 0 10-4 0v8.4a4.2 4.2 0 104 0z"/><path d="M12 9.4v5.4"/></svg>
+          حرارة العنبر
+        </div>
+        <div class="chip" id="modeChip"><i></i> أوتوماتيك</div>
+      </div>
+      <div class="trow">
+        <div class="tval"><span id="tempVal">34.2</span><i>°C</i></div>
+        <div class="tset"><div class="s1">الضبط <b id="setVal">33</b></div><div class="s2" id="tempDiff">أعلى 1.2°</div></div>
+      </div>
+      <div class="range"><div class="band" id="bandEl"></div><div class="setp" id="setpEl"></div><div class="mark" id="markEl"></div></div>
+      <div class="kvs">
+        <div class="kv"><div class="v"><b id="voltsVal">221</b><i>فولت</i></div><div class="k">الجهد</div></div>
+        <div class="kv"><div class="v"><b id="ampsVal">9.9</b><i>أمبير</i></div><div class="k">التيار الكلي</div></div>
+        <div class="kv"><div class="v"><b id="panelTempVal">41</b><i>°</i></div><div class="k">حرارة اللوحة</div></div>
+      </div>
+    </section>
+
+    <section class="card fansc">
+      <div class="fhead">
+        <div class="ttl">مراوح الشفط</div>
+        <button class="sw on" id="fansSw" type="button" aria-label="الشفاطات"><span class="k"></span></button>
+      </div>
+      <div class="fbig" id="fansBig">3 <small>من 4 شغالة</small></div>
+      <div class="ftiles" id="fanTiles"></div>
+    </section>
+
+    <section class="card pumpc" id="pumpCard"></section>
+
+    <section class="card tankc">
+      <div class="ttl">خزان المياه</div>
+      <div class="gwrap">
+        <svg viewBox="0 0 120 120" class="ring">
+          <defs><linearGradient id="gg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1F7FE8"/><stop offset="1" stop-color="#57C8F5"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>
+          <circle class="ring-fg" id="tankRing" cx="60" cy="60" r="48" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="196 302" transform="rotate(-90 60 60)" style="filter:drop-shadow(0 0 5px rgba(87,200,245,.55))"/>
+        </svg>
+        <div class="gtxt"><div class="p"><span id="tankVal">65</span><i>%</i></div><div class="s" id="tankState">متوسط</div></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="btns">
+    <button class="btn on" id="btnFans" type="button">
+      <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="#CFE0FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8V4.4a2.2 2.2 0 10-2.2 2.2"/><path d="M14.2 12h5.4a2.2 2.2 0 10-2.2-2.2"/><path d="M12 14.2v5.4a2.2 2.2 0 102.2-2.2"/><path d="M9.8 12H4.4a2.2 2.2 0 102.2 2.2"/></svg></span>
+      <span class="bt"><span class="bn2">الشفاطات</span><span class="bs" id="btnFansSub">شغالة</span></span>
+      <span class="bd" id="btnFansState">شغال</span>
+    </button>
+    <button class="btn warm" id="btnHeater" type="button">
+      <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="#FFD2AE" stroke-width="1.8" stroke-linecap="round"><path d="M12 3.4s.6 2.2 1.9 3.5c1.4 1.4 2.6 2.8 2.6 5.1a4.5 4.5 0 01-9 0c0-1.2.4-2 .9-2.7.5 1 1.2 1.5 1.9 1.5.8 0 1.4-.6 1.4-1.6 0-1.9-.6-3.5.3-5.8z"/></svg></span>
+      <span class="bt"><span class="bn2">السخان</span><span class="bs" id="btnHeaterSub">واقف</span></span>
+      <span class="bd" id="btnHeaterState">واقف</span>
+    </button>
+    <button class="btn on" id="btnPump" type="button">
+      <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="#CFE0FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6l3.2 4.4H8.8L12 7.6z"/><path d="M8.4 15.2h7.2"/></svg></span>
+      <span class="bt"><span class="bn2">المضخة</span><span class="bs" id="btnPumpSub">6.4 أمبير</span></span>
+      <span class="bd" id="btnPumpState">شغالة</span>
+    </button>
+  </div>
+
+  <div class="strip" id="strip">
+    <div class="grp"><div class="si r" id="stripIcon"></div><div class="st" id="stripText"><b>عطل: مروحة 4 فصلت</b> · 7:40 م</div></div>
+    <div class="st" id="stripMore">التنبيهات</div>
+  </div>
+</div>
+<script src="store.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
