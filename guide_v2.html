@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دليل التركيب — سمارت كنترول</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:'Kufi';src:url('./kufi-400.woff2') format('woff2');font-weight:400;font-display:swap}
+  @font-face{font-family:'Kufi';src:url('./kufi-600.woff2') format('woff2');font-weight:600;font-display:swap}
+  @font-face{font-family:'Kufi';src:url('./kufi-700.woff2') format('woff2');font-weight:700;font-display:swap}
+  @font-face{font-family:'SansA';src:url('./sans-400.woff2') format('woff2');font-weight:400;font-display:swap}
+  @font-face{font-family:'SansA';src:url('./sans-600.woff2') format('woff2');font-weight:600;font-display:swap}
+  @font-face{font-family:'SansA';src:url('./sans-700.woff2') format('woff2');font-weight:700;font-display:swap}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'SansA',system-ui,sans-serif;background:#eef2f8;color:#0f172a;line-height:1.85;padding:22px 14px 60px}
+  .page{max-width:880px;margin:0 auto;background:#fff;border-radius:18px;padding:30px 26px;box-shadow:0 18px 40px -28px rgba(15,23,42,.4)}
+  .top{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:2px solid #e2e8f0;margin-bottom:22px}
+  .mk{width:46px;height:46px;border-radius:13px;background:linear-gradient(150deg,#2F6BFF,#123B9E);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .mk svg{width:26px;height:26px}
+  h1{font-family:'Kufi';font-size:22px;line-height:1.3}
+  .sub{font-size:12px;color:#64748b}
+  h2{font-family:'Kufi';font-size:17px;margin:26px 0 10px;padding-right:12px;border-right:4px solid #2F6BFF;line-height:1.4}
+  h3{font-family:'Kufi';font-size:14.5px;margin:16px 0 6px;color:#1e293b}
+  p,li{font-size:14px;color:#1e293b}
+  ol,ul{padding-right:22px;margin:8px 0}
+  li{margin-bottom:6px}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px}
+  th,td{border:1px solid #e2e8f0;padding:8px 9px;text-align:right;vertical-align:top}
+  th{background:#f1f5f9;font-family:'Kufi';font-weight:600;font-size:12px}
+  td a{color:#1d4ed8;text-decoration:none;word-break:break-all;font-size:11px}
+  .num{font-family:'Kufi';font-weight:700;white-space:nowrap}
+  .warn{background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13px;color:#9f1239}
+  .tip{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13px;color:#1e3a8a}
+  .ok{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13px;color:#166534}
+  figure{margin:14px 0}
+  figure img{width:100%;border:1px solid #cbd5e1;border-radius:12px;display:block}
+  figcaption{font-size:11.5px;color:#64748b;text-align:center;margin-top:6px}
+  code{font-family:ui-monospace,monospace;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:1px 5px;font-size:12px;direction:ltr;display:inline-block}
+  pre{direction:ltr;text-align:left;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;overflow:auto;font-size:12px;line-height:1.7;margin:8px 0}
+  pre code{background:none;border:0;color:inherit;padding:0}
+  .steps{counter-reset:s;list-style:none;padding:0}
+  .steps>li{counter-increment:s;position:relative;padding-right:38px;margin-bottom:16px}
+  .steps>li:before{content:counter(s);position:absolute;right:0;top:0;width:26px;height:26px;border-radius:9px;background:#2F6BFF;color:#fff;font-family:'Kufi';font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .foot{margin-top:30px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:11.5px;color:#64748b;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  @media print{body{background:#fff;padding:0}.page{box-shadow:none;border-radius:0;max-width:none}h2{break-after:avoid}figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="mk"><svg viewBox="0 0 24 24" fill="none"><path d="M17.4 6.2H9.6c-1.4 0-2.3.7-2.3 1.8 0 1 .7 1.6 2.1 1.9l3.5.7c2.4.5 3.6 1.7 3.6 3.6 0 2.3-1.9 3.8-4.8 3.8H6.6" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/><path d="M6.4 6.2h9.8" stroke="#E8B98A" stroke-width="2.1" stroke-linecap="round"/></svg></div>
+    <div>
+      <h1>دليل تركيب لوحة العنبر الذكية</h1>
+      <div class="sub">سمارت كنترول · ESP32 + تطبيق الموبايل + شاشة على اللوحة</div>
+    </div>
+  </div>
+
+  <p>الدليل ده فيه كل حاجة محتاجها عشان تحوّل لوحة العنبر العادية للوحة بتتشاف وتتحكم من الموبايل: القطع اللي تشتريها، طريقة التوصيل، كود المخ، وطريقة تشغيل التطبيق.</p>
+
+  <h2>١) القطع اللي هتشتريها</h2>
+  <table>
+    <thead><tr><th>القطعة</th><th>بتعمل إيه</th><th>السعر</th><th>اللينك</th></tr></thead>
+    <tbody>
+      <tr><td>ESP32 WROOM 38 pin</td><td>المخ — بيقرا ويبعت</td><td class="num">٣٢٥ ج</td><td><a href="https://store.fut-electronics.com/products/esp32s-esp-wroom-32-38-pin-cp2102">store.fut-electronics.com</a></td></tr>
+      <tr><td>موديول ريلاي ٤ قنوات ٥ فولت</td><td>يشغّل كويلات الكونتاكتورات</td><td class="num">١٢٥ ج</td><td><a href="https://electrohub-eg.com/product/4-channel-5v-relay-module-active-low-optocoupled/">electrohub-eg.com</a></td></tr>
+      <tr><td>لوحة أوبتوكابلر PC817 ٤ قنوات</td><td>تعزل ٢٢٠ عن المخ</td><td class="num">٥٥ ج</td><td><a href="https://ampere-electronics.com/product/pc817-4-channel-optocoupler-isolation-board">ampere-electronics.com</a></td></tr>
+      <tr><td>مصدر ٥ فولت HLK-PM01</td><td>يغذي المخ والموديولات من ٢٢٠</td><td class="num">١٦٠ ج</td><td><a href="https://makerselectronics.com/product/hlk-pm01-ac-dc-power-module/">makerselectronics.com</a></td></tr>
+      <tr><td>حساس حرارة DS18B20 مقاوم للمياه</td><td>حرارة العنبر</td><td class="num">٧٥ ج</td><td><a href="https://ampere-electronics.com/product/ds18b20-waterproof-temperature-sensor-1m-length">ampere-electronics.com</a></td></tr>
+      <tr><td>حساس تيار ACS712 ٣٠ أمبير <b>(اختياري)</b></td><td>قياس تيار المضخة</td><td class="num">٨٠ ج</td><td><a href="https://makerselectronics.com/product/acs712-current-sensor-module-30a/">makerselectronics.com</a></td></tr>
+      <tr><td>عوامة خزان كهربائية <b>(اختياري)</b></td><td>تعرف الخزان فضي ولا لأ</td><td class="num">٣٥٠ ج</td><td><a href="https://alshroukelectric.com/product/%d8%b9%d9%88%d8%a7%d9%85%d8%a9-%d9%83%d9%87%d8%b1%d8%a8%d8%a7%d8%a6%d9%8a%d8%a9-%d9%84%d9%84%d8%ae%d8%b2%d8%a7%d9%86%d8%a7%d8%aa-2-%d9%85%d8%aa%d8%b1/">alshroukelectric.com</a></td></tr>
+      <tr><td>مقاومات: ٤ × ١٠ كيلو + ١ × ٤.٧ كيلو</td><td>لأطراف الإشارة والحساس</td><td class="num">~١٠ ج</td><td>أي محل إلكترونيات</td></tr>
+      <tr><td>أطراف توصيل + علبة + أسلاك</td><td>التركيب جوه اللوحة</td><td class="num">~١٥٠ ج</td><td>محلي</td></tr>
+      <tr><td>قاطع ٢ أمبير</td><td>حماية المخ</td><td class="num">~٦٠ ج</td><td>محلي</td></tr>
+    </tbody>
+  </table>
+  <p><b>الإجمالي الأساسي:</b> حوالي <b>٩٦٠ جنيه</b> (من غير العوامة وحساس التيار). بالعوامة وحساس التيار: حوالي <b>١٬٣٩٠ جنيه</b>.</p>
+  <div class="tip">أسعار المتاجر دي من مواقع المتاجر نفسها وقت كتابة الدليل — بتتغير، فالأفضل تتأكد قبل الشراء. فيه أرخص من كده في محلات كتير، خصوصاً الـ ESP32.</div>
+
+  <h2>٢) الرسمة — التوصيل جوه اللوحة</h2>
+  <figure>
+    <img src="wiring.png" alt="رسمة توصيل المخ والريلايات والأوبتوكابلر وحساس الحرارة">
+    <figcaption>كل سطر في الرسمة = قناة كاملة من النقطة المساعدة لحد الحمل</figcaption>
+  </figure>
+
+  <h2>٣) خطوات التركيب</h2>
+  <ol class="steps">
+    <li><b>المصدر:</b> وصّل فاز ونيوترال ٢٢٠ على مدخل مصدر الـ ٥ فولت (HLK-PM01) بعد القاطع. خرجه (+٥ فولت و GND) هو اللي بيغذي المخ والموديولات. متوصلش ٢٢٠ على المخ نهائي.</li>
+    <li><b>الريلايات:</b> طرف IN1 لحد IN4 في موديول الريلاي على GPIO16 و 17 و 18 و 19. و VCC و GND من نفس مصدر الـ ٥ فولت.</li>
+    <li><b>كويلات الكونتاكتورات:</b> كل قناة ريلاي بتوصل الفاز (من نفس القاطع) على كويل الكونتاكتور بتاعها — يعني الريلاي بيلعب دور مفتاح في سلك الكويل. الكويل لازم يكون ٢٢٠ فولت.</li>
+    <li><b>الإشارات (الأوبتوكابلر):</b> لكل كونتاكتور، خد من طرفه المساعد (NO) سلك على مدخل قناة في لوحة الأوبتوكابلر، والمدخل التاني على الأرضي. خرج القناة (OUT) على GPIO32 و 33 و 34 و 35، ومع كل طرف مقاومة ١٠ كيلو على ٣.٣ فولت. القناة الرابعة سيبها للعطل العام.</li>
+    <li><b>الحساس:</b> DS18B20 بيتحط جنب كارت الحرارة. الأحمر على ٣.٣ فولت، الأسود على الأرضي، الأصفر (DATA) على GPIO4، ومقاومة ٤.٧ كيلو بين الأصفر والـ ٣.٣ فولت.</li>
+    <li><b>التيار (اختياري):</b> موديول ACS712 بيتحط على سلك فاز المضخة، وخرجه على GPIO36. والعوامة على GPIO25 والأرضي.</li>
+    <li><b>الاختبار:</b> قبل ما تدخل ٢٢٠ على الريلايات، شغّل المخ لوحده واتأكد إنه بيقرا الحرارة وبيوصل واي فاي. بعد كده ادخل ٢٢٠ بالتدريج: كونتاكتور واحد الأول.</li>
+  </ol>
+
+  <div class="warn"><b>أمان:</b> الجزء اللي فيه ٢٢٠ فولت ميتعملش غير بفني كهرباء. الأرضي (PE) ميتوصلش بالمخ ولا بالموديولات. والأوبتوكابلر هو اللي بيعزل المخ عن ٢٢٠ — متشيلهوش ولا تستغنى عنه.</div>
+
+  <h2>٤) تشغيل كود المخ</h2>
+  <ol>
+    <li>نزّل Arduino IDE، وبعدين من <b>Boards Manager</b> نزّل بورد <code>esp32</code>.</li>
+    <li>من <b>Library Manager</b> نزّل: <code>OneWire</code> و <code>DallasTemperature</code> و <code>ArduinoJson</code>.</li>
+    <li>افتح ملف <code>panel_esp32.ino</code> وغيّر ٣ حاجات في الأول: اسم شبكة الواي فاي وكلمة سرها، رابط Firebase، والسر.</li>
+    <li>غيّر كمان <code>PANEL_CODE</code> لكود اللوحة اللي طلع من لوحة التحكم.</li>
+    <li>اختار البورد <code>ESP32 Dev Module</code> وارفع الكود.</li>
+  </ol>
+  <div class="ok">لو النت قطع، اللوحة بتكمل شغل أوتوماتيك لوحدها من الحساس، وبترجع تبعت لما النت يرجع. يعني العنبر مش هيتأثر.</div>
+
+  <h2>٥) السيرفر — Firebase</h2>
+  <ol>
+    <li>ادخل <a href="https://console.firebase.google.com/">console.firebase.google.com</a> واعمل مشروع جديد (مجاني).</li>
+    <li>من <b>Realtime Database</b> اضغط <b>Create Database</b> واختار مكان قريب (مثلاً أوروبا).</li>
+    <li>انسخ رابط القاعدة (شكله <code>https://xxx-default-rtdb.firebaseio.com</code>) — ده اللي تحطه في التطبيق وكود المخ.</li>
+    <li>من <b>Project settings ← Service accounts ← Database secrets</b> خد السر.</li>
+    <li>للتجربة، خلي قواعد القراءة والكتابة مفتوحة مؤقتاً، وبعد ما تخلص اقفلها.</li>
+  </ol>
+  <pre><code>{
+  "rules": {
+    "panels": { ".read": true, ".write": true },
+    "codes":  { ".read": true, ".write": true }
+  }
+}</code></pre>
+
+  <h2>٦) التطبيق وكود اللوحة</h2>
+  <ol>
+    <li>افتح <b>لوحة التحكم</b> (<code>admin.html</code>) بكلمة السر، وضيف اللوحة: اسم العنبر، عدد الشفاطات، عدد المضخات.</li>
+    <li>هيطلع <b>كود</b> زي <code>SC-7K4P-9X2M</code> — ده اللي تبعته للعميل.</li>
+    <li>العميل يفتح التطبيق ويكتب الكود، فيشوف لوحته هو بس.</li>
+    <li>عشان يبقى زي تطبيق على الموبايل: من المتصفح اختار «إضافة للشاشة الرئيسية».</li>
+  </ol>
+  <div class="tip">كلمة سر لوحة التحكم موجودة في ملف <code>store.js</code> في السطر <code>adminKey</code>. غيّرها لكلمة تانية قبل ما تستخدمها مع عملاء.</div>
+
+  <h2>٧) شاشة اللوحة — ٧ بوصة</h2>
+  <ol>
+    <li>هات تابلت أو شاشة أندرويد ٧ بوصة، وثبّتها على باب اللوحة.</li>
+    <li>افتح صفحة <code>panel.html</code> بالمتصفح، واكتب كود اللوحة مرة واحدة.</li>
+    <li>خلي المتصفح يفتحها على طول (وضع الكشك) — أو استخدم تطبيق Kiosk Browser.</li>
+  </ol>
+
+  <h2>٨) الضبط النهائي</h2>
+  <ul>
+    <li><b>درجة الحرارة المطلوبة</b> بتتظبط من التطبيق (الضبط ± ).</li>
+    <li><b>هامش التشغيل</b> في الكود <code>hysteresis</code> — ٠.٣ درجة افتراضي. كبّره لو الريلاي بيفتح ويقفل كتير.</li>
+    <li><b>أقل مدة بين تغييرين</b> <code>MIN_SWITCH_MS</code> = ٢٠ ثانية، بتحمي الكونتاكتورات.</li>
+  </ul>
+
+  <h2>٩) قبل ما تركبه في عنبر حقيقي</h2>
+  <div class="warn">
+    <b>النسخة دي معمولة للعرض والتجارب الأولى.</b> قبل ما توصلها بلوحة فيها كتاكيت فعلاً:
+    <ul style="margin-top:8px">
+      <li><b>الدخول والأوامر:</b> لازم يتحركوا على السيرفر — تسجيل دخول لكل عميل، وصلاحية على لوحته هو بس. دلوقتي الكود هو المفتاح الوحيد، وده كفاية للعرض والتجربة بس.</li>
+      <li><b>تحكم محلي مستقل:</b> اللوحة لازم يفضل فيها كارت الحرارة أو مفتاح يدوي على التوازي مع ريلاي المخ، عشان العنبر يفضل شغال لو الموبايل أو النت أو السيرفر وقع. المخ مساعد، مش الحاكم الوحيد.</li>
+      <li><b>حمايات المخ:</b> بيبدأ بريلايات مقفولة · يقفل السخان فوراً لو الحساس باظ ويشغّل الشفاطات · السخان ميفضلش شغال أكتر من ٤٥ دقيقة · الأمر اليدوي من التطبيق ليه صلاحية ٥ دقايق وبعدها يرجع أوتوماتيك · فيه watchdog بيعمل ريستارت لو البرنامج اتعلق.</li>
+      <li><b>اختبر الحمايات دي على اللوحة قبل ما تدخل كتاكيت:</b> افصل الحساس وشوف السخان بيقفل، وافصل الواي فاي وشوف اللوحة بتكمل شغل.</li>
+    </ul>
+  </div>
+
+  <div class="foot">
+    <span>سمارت كنترول — تصنيع لوحات التحكم</span>
+    <span>للاستفسار: ٠١٠٢٣٥٦٤٤٣٠</span>
+  </div>
+</div>
+</body>
+</html>
